@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SFM RIDER — Pesan (Demo)</title>
+  <meta name="description" content="SFM CABIN — Demo ordering single-page seperti Foodpanda / GrabFood (responsive)" />
+  <style>
+    /* ---------------------------
+       Base & theme (SFM CABIN)
+       --------------------------- */
+    :root{
+      --bg:#071021;
+      --panel:#0e1410;
+      --card:#14200b;
+      --muted:#b0b894;
+      --accent:#ddf316;
+      --accent-2:#faffb5;
+      --cta:#ff9a5b;
+      --radius:12px;
+      --glass: rgba(255,255,255,0.03);
+      color-scheme: dark;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(180deg,#071021 0%, #0b1013 60%); color:#e6eef8;
+      -webkit-font-smoothing:antialiased; line-height:1.45; padding-bottom:40px;
+    }
+    a{text-decoration:none;color:inherit}
+    img{max-width:100%;display:block;border-radius:8px}
+    .container{max-width:1200px;margin:0 auto;padding:18px}
+
+    /* ---------------------------
+       Header / nav
+       --------------------------- */
+    header{position:sticky;top:12px;z-index:50;background:linear-gradient(180deg, rgba(11,13,18,0.55), rgba(11,13,18,0.3)); margin:0 12px;border-radius:16px;backdrop-filter: blur(6px);box-shadow:0 8px 28px rgba(2,6,23,0.6)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:800;color:#2b1a0a}
+    .brand h1{font-size:18px;margin:0}
+    nav{display:flex;gap:12px;align-items:center}
+    .location{background:var(--glass);padding:8px 12px;border-radius:999px;font-weight:700;color:var(--muted);display:flex;gap:8px;align-items:center}
+    .search{min-width:220px;background:var(--glass);padding:8px 10px;border-radius:10px;display:flex;gap:8px;align-items:center}
+    .search input{background:transparent;border:0;outline:0;color:inherit;width:100%}
+    .cart-toggle{background:linear-gradient(90deg,var(--accent),var(--cta));padding:8px 12px;border-radius:10px;color:#2b1a0a;font-weight:800;border:0;cursor:pointer}
+    .menu-toggle{display:none;background:transparent;border:0;color:var(--muted);font-size:20px}
+
+    /* ---------------------------
+       Layout
+       --------------------------- */
+    main{margin-top:18px}
+    .content{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    /* left column */
+    .left{display:flex;flex-direction:column;gap:16px}
+    .hero{display:flex;gap:16px;align-items:center}
+    .hero .card{flex:1;padding:18px;border-radius:var(--radius);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 10px 40px rgba(2,6,23,0.6)}
+    .hero h2{margin:0 0 6px}
+    .hero .muted{color:var(--muted)}
+    .actions{display:flex;gap:10px;margin-top:8px}
+
+    /* categories */
+    .cats{display:flex;gap:10px;overflow:auto;padding-bottom:6px}
+    .cat{background:var(--glass);padding:8px 12px;border-radius:999px;white-space:nowrap;cursor:pointer;font-weight:700;color:var(--muted)}
+    .cat.active{box-shadow:0 8px 28px rgba(0,0,0,0.6);background:linear-gradient(90deg,var(--accent),var(--cta));color:#2b1a0a}
+
+    /* menu grid */
+    .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .menu-card{background:var(--card);padding:10px;border-radius:12px;display:flex;gap:12px;align-items:center}
+    .menu-card img{width:110px;height:80px;object-fit:cover;border-radius:8px}
+    .menu-info h4{margin:0;font-size:16px}
+    .menu-info p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .price{margin-left:auto;font-weight:800;color:var(--accent-2);font-size:15px}
+    .add-btn{margin-top:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--cta));border:0;color:#2b1a0a;font-weight:800;cursor:pointer}
+
+    /* ---------------------------
+       Right column (Cart)
+       --------------------------- */
+    .cart-panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:14px;position:sticky;top:20px;height:fit-content;box-shadow:0 10px 40px rgba(2,6,23,0.6)}
+    .cart-panel h3{margin:0 0 8px}
+    .deliver-toggle{display:flex;gap:8px;margin-bottom:8px}
+    .toggle-btn{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;cursor:pointer;font-weight:700}
+    .toggle-btn.active{background:linear-gradient(90deg,var(--accent),var(--cta));color:#2b1a0a}
+    .cart-list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:6px}
+    .cart-item{display:flex;gap:10px;align-items:center;background:var(--glass);padding:8px;border-radius:10px}
+    .cart-item .name{font-weight:700}
+    .qty-controls{display:flex;gap:6px;align-items:center}
+    .icon-btn{padding:6px 8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:800}
+    .checkout{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--cta));color:#2b1a0a;font-weight:900;cursor:pointer}
+
+    /* mobile adjustments */
+    @media (max-width:980px){
+      .content{grid-template-columns:1fr}
+      .menu-grid{grid-template-columns:1fr}
+      .menu-toggle{display:inline-block}
+    }
+    @media (max-width:560px){
+      .search{display:none}
+      .location{display:none}
+      .cats{gap:8px}
+      .menu-card img{width:96px;height:72px}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .center{display:grid;place-items:center}
+    /* focus styles for accessibility */
+    :focus{outline:3px solid rgba(255,255,255,0.06);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner container" id="navInner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><img src="c:\Users\Pro User\OneDrive - Politeknik Kuala Terengganu\Documents\CYBERPRENUENSHIP\WhatsApp Image 2025-08-19 at 19.28.31_a0c8a366.jpg" alt="Feature dish - steak and sides" /></div>
+        <div>
+          <h1>SFM CABIN</h1>
+          <div class="muted" style="font-size:13px">Masakan barat klasik • Penghantaran & Pickup</div>
+        </div>
+      </div>
+
+      <nav>
+        <div class="location" title="Lokasi semasa">Kuala Terengganu</div>
+        <div class="search" role="search" aria-label="Cari menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:0.8"><path stroke="currentColor" stroke-width="1.6" d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6"/></svg>
+          <input id="search" placeholder="Cari (contoh: Chicken, Nasi, Fries)"/>
+        </div>
+        <button class="cart-toggle" id="mobileCartBtn" aria-expanded="false">Troli</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <section class="content">
+      <div class="left">
+        <div class="hero">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <p class="muted" style="margin:0;font-weight:700">Best Seller</p>
+                <h2>Chicken Chop — Juicy & Sedap</h2>
+                <div class="muted">Bahan segar • Sos rumah • Hidang panas</div>
+                <div class="actions">
+                  <button class="add-btn" id="viewMenuBtn">Lihat Menu</button>
+                </div>
+              </div>
+              <div style="width:220px">
+                <!-- placeholder hero image -->
+                <img src="c:\Users\Pro User\OneDrive - Politeknik Kuala Terengganu\Documents\CYBERPRENUENSHIP\WhatsApp Image 2025-10-22 at 14.34.03_99d7f911.jpg" alt="Chicken Chop" style="border-radius:12px; width:100%;height:140px;object-fit:cover">
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+              <div><strong>⭐ 4.8</strong> <span class="muted">• 1.2k+ reviews</span></div>
+              <div class="muted">Buka: 18:00 — 02:00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- categories -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">Menu SFM</h3>
+            <div class="muted">Pilih makanan & tambah ke troli</div>
+          </div>
+
+          <div class="cats" id="categories" role="tablist" aria-label="Kategori makanan">
+            <!-- categories injected here -->
+          </div>
+
+          <!-- menu grid -->
+          <div class="menu-grid" id="menuGrid" aria-live="polite" style="margin-top:10px">
+            <!-- items injected here -->
+          </div>
+        </div>
+
+        <!-- gallery / about condensed -->
+        <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1">
+            <h4 style="margin:0">Tentang SFM CABIN</h4>
+            <p class="muted" style="margin-top:8px">Dari dapur keluarga kepada kedai sekitar — SFM CABIN menyajikan masakan barat klasik dengan bahan segar dan rasa yang konsisten.</p>
+          </div>
+          <div style="width:120px">
+            <img src="c:\Users\Pro User\OneDrive - Politeknik Kuala Terengganu\Documents\CYBERPRENUENSHIP\depan kedai .jpg" alt="Front shop" style="width:120px;height:80px;object-fit:cover;border-radius:10px">
+          </div>
+        </div>
+      </div>
+
+      <!-- cart / sidebar -->
+      <aside>
+        <div class="cart-panel" id="cartPanel" aria-live="polite">
+          <h3>Troli Anda</h3>
+          <div class="deliver-toggle" role="tablist" aria-label="Pilihan penghantaran">
+            <button class="toggle-btn active" data-mode="delivery">Delivery</button>
+            <button class="toggle-btn" data-mode="pickup">Pickup</button>
+          </div>
+
+          <div class="muted" style="font-size:13px;margin-bottom:8px">Alamat penghantaran: <strong id="addressDisplay">Belakang SK Wakaf Mempelam</strong></div>
+
+          <div class="cart-list" id="cartList">
+            <!-- cart items injected here -->
+          </div>
+
+          <div class="subtotal">
+            <div class="muted">Subtotal</div>
+            <div id="subtotal">RM0.00</div>
+          </div>
+
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="checkout" id="checkoutBtn">Checkout</button>
+          </div>
+
+          <div style="margin-top:10px;font-size:13px;color:var(--muted)">
+            <div>Bayaran semasa demo — tiada sambungan pembayaran</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Checkout modal (hidden) -->
+  <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:120;align-items:center;justify-content:center;padding:20px">
+    <div style="background:var(--panel);padding:20px;border-radius:12px;max-width:520px;width:100%">
+      <h3 id="modalTitle">Sahkan pesanan</h3>
+      <div id="modalBody" style="margin-top:10px"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="modalClose" style="padding:8px 10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);cursor:pointer">Batal</button>
+        <button id="modalConfirm" style="padding:8px 12px;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--cta));border:0;color:#2b1a0a;cursor:pointer">Hantar Pesanan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /************************************************************************
+     * Data menu — diambil dari fail asal dan disusun untuk demo interaktif
+     ************************************************************************/
+    const DATA = [
+      { id: 1, name: "Chicken Chop", tags:["Western","Best Seller"], price: 11.00, desc: "Chicken Chop, salad & sos BBQ", img: "chicken chop.jpg" },
+      { id: 2, name: "Chicken Grill", tags:["Western"], price: 12.00, desc: "Grilled chicken juicy", img: "chicken grill western.jpeg" },
+      { id: 3, name: "Ramen Nugget", tags:["Fusion","Noodle"], price: 13.00, desc: "Ramen + nugget ayam", img: "ramen nugget western.jpeg" },
+      { id: 4, name: "Maggi Daging Telur", tags:["Noodle","Budget"], price: 6.50, desc: "Maggi kari pekat + daging", img: "maggi daging telur western.jpeg" },
+      { id: 5, name: "Nasi Goreng Chicken Chop Bajet", tags:["Rice","Budget"], price: 9.00, desc: "Nasi goreng dengan chicken chop bajet", img: "nasi goreng chicken chop.jpg" },
+      { id: 6, name: "Ubi Kentang Goreng", tags:["Sides","Snack"], price: 5.00, desc: "Ubi kentang yang rangup", img: "fries western.jpg" }
+    ];
+
+    const CATEGORIES = ["Semua","Western","Noodle","Rice","Budget","Sides","Fusion"];
+
+    /************************************************************************
+     * Basic UI hooks
+     ************************************************************************/
+    const categoriesEl = document.getElementById('categories');
+    const menuGridEl = document.getElementById('menuGrid');
+    const cartListEl = document.getElementById('cartList');
+    const subtotalEl = document.getElementById('subtotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const searchInput = document.getElementById('search');
+    const mobileCartBtn = document.getElementById('mobileCartBtn');
+    const cartPanel = document.getElementById('cartPanel');
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+
+    /************************************************************************
+     * Cart state with localStorage persistence
+     ************************************************************************/
+    const CART_KEY = 'sfm_cart_v1';
+    let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); // array of {id, qty}
+
+    function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+    function findMenu(id){ return DATA.find(d=>d.id===Number(id)); }
+
+    function addToCart(id){
+      const found = cart.find(i=>i.id===id);
+      if(found) found.qty += 1;
+      else cart.push({id:id, qty:1});
+      saveCart(); renderCart();
+      // small visual feedback
+      const el = document.querySelector(`[data-add="${id}"]`);
+      if(el){
+        el.textContent = "Ditambah ✓";
+        setTimeout(()=> el.textContent = "Tambah", 700);
+      }
+    }
+
+    function changeQty(id, delta){
+      const idx = cart.findIndex(i=>i.id===id);
+      if(idx === -1) return;
+      cart[idx].qty += delta;
+      if(cart[idx].qty <= 0) cart.splice(idx,1);
+      saveCart(); renderCart();
+    }
+
+    function cartSubtotal(){
+      return cart.reduce((s,i)=> s + (findMenu(i.id).price * i.qty), 0);
+    }
+
+    /************************************************************************
+     * Render categories & menu
+     ************************************************************************/
+    function renderCategories(){
+      categoriesEl.innerHTML = '';
+      CATEGORIES.forEach((c, idx) => {
+        const d = document.createElement('div');
+        d.className = 'cat' + (idx===0 ? ' active' : '');
+        d.textContent = c;
+        d.setAttribute('role','tab');
+        d.addEventListener('click', () => {
+          document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+          d.classList.add('active');
+          filterByCategory(c);
+        });
+        categoriesEl.appendChild(d);
+      });
+    }
+
+    function renderMenu(list){
+      menuGridEl.innerHTML = '';
+      if(list.length === 0){
+        menuGridEl.innerHTML = '<div class="center muted" style="padding:24px">Tiada item</div>'; return;
+      }
+      list.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'menu-card';
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.name}" loading="lazy">
+          <div class="menu-info">
+            <h4>${item.name}</h4>
+            <p class="muted">${item.desc}</p>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+              <div class="price">RM ${item.price.toFixed(2)}</div>
+              <button class="add-btn" data-add="${item.id}" aria-label="Tambah ${item.name}">Tambah</button>
+            </div>
+          </div>
+        `;
+        menuGridEl.appendChild(card);
+
+        // attach handler
+        card.querySelector('[data-add]').addEventListener('click', () => addToCart(item.id));
+      });
+    }
+
+    function filterByCategory(cat){
+      if(cat === 'Semua') renderMenu(DATA);
+      else renderMenu(DATA.filter(d => d.tags.includes(cat)));
+    }
+
+    /************************************************************************
+     * Render cart UI
+     ************************************************************************/
+    function renderCart(){
+      cartListEl.innerHTML = '';
+      if(cart.length === 0){
+        cartListEl.innerHTML = '<div class="center muted" style="padding:18px">Troli kosong — tambah makanan</div>';
+      } else {
+        cart.forEach(ci => {
+          const m = findMenu(ci.id);
+          const el = document.createElement('div');
+          el.className = 'cart-item';
+          el.innerHTML = `
+            <div style="flex:1">
+              <div class="name">${m.name}</div>
+              <div class="muted" style="font-size:13px">RM ${m.price.toFixed(2)} • ${m.tags.join(' · ')}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:800">RM ${(m.price * ci.qty).toFixed(2)}</div>
+              <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px" class="qty-controls">
+                <button class="icon-btn dec" data-id="${ci.id}">-</button>
+                <div style="padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03)">${ci.qty}</div>
+                <button class="icon-btn inc" data-id="${ci.id}">+</button>
+              </div>
+            </div>
+          `;
+          cartListEl.appendChild(el);
+        });
+
+        // attach qty handlers
+        cartListEl.querySelectorAll('.inc').forEach(btn => btn.addEventListener('click', () => changeQty(Number(btn.dataset.id), +1)));
+        cartListEl.querySelectorAll('.dec').forEach(btn => btn.addEventListener('click', () => changeQty(Number(btn.dataset.id), -1)));
+      }
+      subtotalEl.textContent = 'RM ' + cartSubtotal().toFixed(2);
+    }
+
+    /************************************************************************
+     * Search & interactions
+     ************************************************************************/
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q) return filterByCategory(document.querySelector('.cat.active').textContent);
+      const filtered = DATA.filter(d => d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.tags.join(' ').toLowerCase().includes(q));
+      renderMenu(filtered);
+    });
+
+    document.getElementById('viewMenuBtn').addEventListener('click', () => {
+      document.getElementById('menuGrid').scrollIntoView({behavior:'smooth'});
+    });
+
+    // mobile cart toggle (scroll into view)
+    mobileCartBtn.addEventListener('click', () => {
+      cartPanel.scrollIntoView({behavior:'smooth'});
+      const expanded = mobileCartBtn.getAttribute('aria-expanded') === 'true';
+      mobileCartBtn.setAttribute('aria-expanded', String(!expanded));
+    });
+
+    // delivery / pickup toggle (UI only)
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        // change some UI text when pickup selected
+        const mode = btn.dataset.mode;
+        const addr = document.getElementById('addressDisplay');
+        addr.textContent = mode === 'pickup' ? 'Ambil sendiri di SFM CABIN' : 'Belakang SK Wakaf Mempelam';
+      });
+    });
+
+    /************************************************************************
+     * Checkout flow (demo)
+     ************************************************************************/
+    checkoutBtn.addEventListener('click', () => {
+      if(cart.length === 0){ alert('Troli kosong — tambah makanan dahulu.'); return; }
+      // build summary
+      const lines = cart.map(ci => {
+        const m = findMenu(ci.id);
+        return `${ci.qty} x ${m.name} — RM ${(m.price * ci.qty).toFixed(2)}`;
+      });
+      const total = cartSubtotal();
+      modalTitle.textContent = 'Sahkan Pesanan';
+      modalBody.innerHTML = `
+        <div class="muted">Ringkasan pesanan:</div>
+        <div style="margin-top:8px">${lines.join('<br>')}</div>
+        <div style="margin-top:10px;font-weight:800">Subtotal: RM ${total.toFixed(2)}</div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">Ini hanya demo — tiada sambungan pembayaran.</div>
+      `;
+      modal.style.display = 'flex';
+    });
+
+    document.getElementById('modalClose').addEventListener('click', () => modal.style.display = 'none');
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      // simulate order submission
+      const firstName = 'Pelanggan';
+      modalBody.innerHTML = `<div style="padding:12px">Terima kasih, <strong>${firstName}</strong>! Pesanan anda telah diterima. (Demo)</div>`;
+      // clear cart after small delay
+      setTimeout(() => {
+        cart = []; saveCart(); renderCart();
+        setTimeout(()=> modal.style.display = 'none', 700);
+      }, 800);
+    });
+
+    /************************************************************************
+     * Init
+     ************************************************************************/
+    (function init(){
+      renderCategories();
+      renderMenu(DATA);
+      renderCart();
+      // restore last focused category (optional) - left simple
+    })();
+
+    // keyboard accessibility: focus outlines only after tab
+    (function(){
+      function handleFirstTab(e){
+        if(e.key === 'Tab'){
+          document.documentElement.classList.add('show-focus-outlines');
+          window.removeEventListener('keydown', handleFirstTab);
+        }
+      }
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+  </script>
+</body>
+</html>
